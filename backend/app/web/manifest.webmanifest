@@ -1,0 +1,26 @@
+{
+  "name": "ClipFlow — Clips de YouTube",
+  "short_name": "ClipFlow",
+  "description": "Recorta clips de YouTube en formato 9:16 vertical, 16:9 original o 1:1 cuadrado directo desde tu iPhone o Android.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0E0F12",
+  "theme_color": "#0E0F12",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

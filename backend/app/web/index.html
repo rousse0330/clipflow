@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ClipFlow — Clips de YouTube para iPhone y Android</title>
+  <meta name="description" content="Recorta clips de YouTube en formato vertical 9:16, original 16:9 o cuadrado 1:1 directo desde tu celular." />
+  <meta name="theme-color" content="#0E0F12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ClipFlow" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <img class="brand-icon" src="/icons/icon-192.png" alt="ClipFlow" />
+        <span>ClipFlow</span>
+      </div>
+      <button type="button" class="icon-btn" id="openSettingsTop" aria-label="Ajustes">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <main class="main-content">
+      <!-- TAB 1: CREAR / EDITOR -->
+      <section class="tab-panel active" id="tab-create">
+        <div id="homeCardView">
+          <h1 class="hero-title">Recorta clips de YouTube<br />listos para compartir</h1>
+          <p class="hero-subtitle">Pega el enlace, elige el momento exacto y expórtalo en 9:16 vertical, 16:9 original o 1:1 cuadrado.</p>
+
+          <div class="card">
+            <label class="field-label" for="urlInput">Enlace del video de YouTube</label>
+            <div class="input-row">
+              <input id="urlInput" type="url" inputmode="url" class="input input-with-action" placeholder="https://youtu.be/..." autocomplete="off" />
+              <button type="button" id="urlActionBtn" class="input-inline-btn">Pegar</button>
+            </div>
+
+            <div class="thumb-wrap hidden" id="detectedPreview">
+              <img id="detectedThumb" alt="Miniatura del video" />
+              <span class="thumb-badge">● Enlace detectado</span>
+            </div>
+
+            <div class="alert alert-error hidden" id="createError"></div>
+
+            <div style="margin-top: 14px;">
+              <button type="button" id="analyzeBtn" class="btn btn-primary">
+                <span>Abrir en editor de clips</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="feature-grid">
+            <div class="feature-tile">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff4d4f" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"></rect><line x1="12" y1="18" x2="12" y2="18.01"></line></svg>
+              <strong>Formato 9:16</strong>
+              <span>Fondo difuminado o recorte</span>
+            </div>
+            <div class="feature-tile">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff4d4f" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+              <strong>Varios clips</strong>
+              <span>Cola por lote en un toque</span>
+            </div>
+            <div class="feature-tile">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff4d4f" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
+              <strong>MP4 listo</strong>
+              <span>Guardar y compartir</span>
+            </div>
+          </div>
+
+          <div class="install-banner" id="installBanner">
+            <img class="brand-icon" src="/icons/icon-192.png" alt="" />
+            <div style="flex:1;min-width:0;">
+              <strong>Instalar ClipFlow en tu iPhone</strong>
+              <span>Toca aquí para ver los 3 pasos en Safari</span>
+            </div>
+            <span style="color:var(--ink-muted);font-size:18px;">›</span>
+          </div>
+
+          <div id="recentSection" class="hidden" style="margin-top: 22px;">
+            <span class="section-label" style="margin-top: 0;">Recientes</span>
+            <div class="recent-list" id="recentList"></div>
+          </div>
+        </div>
+
+        <!-- EDITOR VIEW -->
+        <div id="editorView" class="hidden">
+          <div class="editor-header">
+            <button type="button" id="backFromEditor" class="icon-btn" aria-label="Volver">‹</button>
+            <strong style="font-size:16px;">Editor de clip</strong>
+          </div>
+
+          <div class="thumb-wrap" id="editorPreview" style="margin-top: 0;"></div>
+          <h2 class="editor-title" id="editorTitle"></h2>
+          <p class="editor-channel" id="editorChannel"></p>
+
+          <div class="card" style="margin-top: 14px;">
+            <div class="time-grid">
+              <div class="time-box">
+                <label for="startInput">INICIO</label>
+                <input id="startInput" class="time-input" type="text" value="00:00" />
+              </div>
+              <div class="time-box duration">
+                <label>DURACIÓN</label>
+                <div class="time-input" id="durationReadout">00:30</div>
+              </div>
+              <div class="time-box">
+                <label for="endInput">FIN</label>
+                <input id="endInput" class="time-input" type="text" value="00:30" />
+              </div>
+            </div>
+
+            <div class="range-pair">
+              <div class="range-line">
+                <span>Inicio</span>
+                <input id="startRange" type="range" min="0" max="60" step="0.5" value="0" />
+              </div>
+              <div class="range-line">
+                <span>Fin</span>
+                <input id="endRange" type="range" min="0" max="60" step="0.5" value="30" />
+              </div>
+            </div>
+
+            <div class="nudge-grid">
+              <div>
+                <span style="font-size:11px;color:var(--ink-muted);">Ajustar Inicio</span>
+                <div class="nudge-row">
+                  <button type="button" class="nudge-btn" data-target="start" data-delta="-5">-5</button>
+                  <button type="button" class="nudge-btn" data-target="start" data-delta="-1">-1</button>
+                  <button type="button" class="nudge-btn" data-target="start" data-delta="1">+1</button>
+                  <button type="button" class="nudge-btn" data-target="start" data-delta="5">+5</button>
+                </div>
+              </div>
+              <div>
+                <span style="font-size:11px;color:var(--ink-muted);">Ajustar Fin</span>
+                <div class="nudge-row">
+                  <button type="button" class="nudge-btn" data-target="end" data-delta="-5">-5</button>
+                  <button type="button" class="nudge-btn" data-target="end" data-delta="-1">-1</button>
+                  <button type="button" class="nudge-btn" data-target="end" data-delta="1">+1</button>
+                  <button type="button" class="nudge-btn" data-target="end" data-delta="5">+5</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="chaptersSection" class="hidden">
+            <span class="section-label">Capítulos del video</span>
+            <div class="chips-scroll" id="chaptersRow"></div>
+          </div>
+
+          <label class="section-label" for="clipTitleInput">Nombre del clip (opcional)</label>
+          <input id="clipTitleInput" class="input" type="text" placeholder="Ej. Mejor momento del video" />
+
+          <span class="section-label">Formato de salida</span>
+          <div class="aspect-grid">
+            <button type="button" class="aspect-card active" data-aspect="vertical_blur">
+              <span class="frame-glyph frame-b"><i></i></span>
+              <div><strong>9:16</strong><span>Difuminado</span></div>
+            </button>
+            <button type="button" class="aspect-card" data-aspect="vertical_crop">
+              <span class="frame-glyph frame-v"><i></i></span>
+              <div><strong>9:16</strong><span>Recorte</span></div>
+            </button>
+            <button type="button" class="aspect-card" data-aspect="original">
+              <span class="frame-glyph frame-h"><i></i></span>
+              <div><strong>16:9</strong><span>Original</span></div>
+            </button>
+            <button type="button" class="aspect-card" data-aspect="square">
+              <span class="frame-glyph frame-s"><i></i></span>
+              <div><strong>1:1</strong><span>Cuadrado</span></div>
+            </button>
+          </div>
+
+          <span class="section-label">Calidad</span>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" data-quality="480p">480p</button>
+            <button type="button" class="seg-btn active" data-quality="720p">720p HD</button>
+            <button type="button" class="seg-btn" data-quality="1080p">1080p FHD</button>
+          </div>
+
+          <div style="margin-top: 14px;">
+            <button type="button" id="addToQueueBtn" class="btn btn-secondary">+ Agregar este segmento a la cola</button>
+          </div>
+
+          <div id="queueSection" class="hidden">
+            <span class="section-label">Cola de clips (<span id="queueCount">0</span>)</span>
+            <div id="queueList"></div>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="rightsCheck" checked />
+            <span>Confirmo que tengo derechos o autorización para recortar este contenido.</span>
+          </label>
+
+          <div style="margin-top: 16px;">
+            <button type="button" id="submitClipsBtn" class="btn btn-primary">Crear clip</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CLIPS -->
+      <section class="tab-panel" id="tab-clips">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <h2 style="margin:0;font-size:21px;font-weight:800;">Mis clips</h2>
+          <button type="button" id="refreshClipsBtn" class="icon-btn" aria-label="Actualizar">↻</button>
+        </div>
+
+        <div class="chips-scroll" id="clipsFilters">
+          <button type="button" class="chip active" data-filter="all" id="filterCountAll">Todos (0)</button>
+          <button type="button" class="chip" data-filter="active">Procesando</button>
+          <button type="button" class="chip" data-filter="completed">Listos</button>
+          <button type="button" class="chip" data-filter="failed">Error</button>
+        </div>
+
+        <div class="alert alert-error hidden" id="clipsError"></div>
+        <div id="clipsList"></div>
+      </section>
+
+      <!-- TAB 3: AJUSTES -->
+      <section class="tab-panel" id="tab-settings">
+        <h2 style="margin:0 0 12px;font-size:21px;font-weight:800;">Ajustes</h2>
+
+        <div class="card">
+          <label class="field-label" for="apiKeyInput">Clave API del servidor (opcional)</label>
+          <input id="apiKeyInput" type="password" class="input" placeholder="Pega aquí tu CLIPFLOW_API_KEY" />
+          <p style="margin:8px 0 0;font-size:12px;color:var(--ink-muted);">Solo es necesaria si tu servidor en Render/Railway tiene activada <code>CLIPFLOW_API_KEY</code>.</p>
+
+          <div style="margin-top: 14px;">
+            <label class="field-label" for="defaultAspectSelect">Formato predeterminado</label>
+            <select id="defaultAspectSelect" class="input">
+              <option value="vertical_blur">9:16 — Vertical Difuminado</option>
+              <option value="vertical_crop">9:16 — Vertical Recorte</option>
+              <option value="original">16:9 — Original</option>
+              <option value="square">1:1 — Cuadrado</option>
+            </select>
+          </div>
+
+          <div style="margin-top: 12px;">
+            <label class="field-label" for="defaultQualitySelect">Calidad predeterminada</label>
+            <select id="defaultQualitySelect" class="input">
+              <option value="480p">480p · Ligera</option>
+              <option value="720p">720p · HD</option>
+              <option value="1080p">1080p · Full HD</option>
+            </select>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="testHealthBtn" class="btn btn-secondary">Probar servidor</button>
+            <button type="button" id="saveSettingsBtn" class="btn btn-primary" style="min-height:44px;font-size:14px;">Guardar</button>
+          </div>
+          <div class="alert hidden" id="healthResult"></div>
+        </div>
+
+        <div class="card">
+          <strong style="font-size:14px;">Cómo instalar en tu iPhone</strong>
+          <ol class="steps-list">
+            <li>Abre esta página en <strong>Safari</strong> (no dentro de otra app).</li>
+            <li>Toca el botón <strong>Compartir</strong> (cuadro con flecha hacia arriba).</li>
+            <li>Elige <strong>Agregar a pantalla de inicio</strong> y toca <strong>Agregar</strong>.</li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <div class="bottom-nav-inner">
+        <button type="button" class="nav-item active" data-tab="create">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"></rect><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+          <span>Crear</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="clips">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"></rect><polygon points="10 9 15 12 10 15 10 9"></polygon></svg>
+          <span>Clips</span>
+          <span class="nav-badge hidden" id="clipsBadge">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="settings">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+          <span>Ajustes</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- VIDEO PLAYER MODAL -->
+  <div class="modal-backdrop" id="playerModal">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+        <strong id="modalTitle" style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></strong>
+        <button type="button" class="icon-btn" id="closePlayerBtn" aria-label="Cerrar">×</button>
+      </div>
+      <video id="modalVideo" class="modal-video" controls playsinline loop></video>
+      <div class="btn-row">
+        <a id="modalDownload" class="btn btn-primary" download>Guardar / Descargar MP4</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- IPHONE INSTALL MODAL -->
+  <div class="modal-backdrop" id="installModal">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <strong style="font-size:17px;">Instalar ClipFlow en iPhone</strong>
+        <button type="button" class="icon-btn" id="closeInstallBtn" aria-label="Cerrar">×</button>
+      </div>
+      <ol class="steps-list">
+        <li>Abre esta URL directamente en <strong>Safari</strong> en tu iPhone.</li>
+        <li>Toca el ícono de <strong>Compartir</strong> en la barra inferior de Safari.</li>
+        <li>Desliza y selecciona <strong>Agregar a pantalla de inicio</strong> → <strong>Agregar</strong>.</li>
+      </ol>
+      <p style="margin:12px 0 0;font-size:12.5px;color:var(--ink-muted);">ClipFlow aparecerá con su ícono en tu iPhone y se abrirá a pantalla completa como una app nativa.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

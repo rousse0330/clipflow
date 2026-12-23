@@ -226,3 +226,36 @@ def test_api_end_to_end_clip_lifecycle(tmp_path: Path, monkeypatch: pytest.Monke
         deleted = client.delete(f"/api/clips/{first_id}", headers=headers)
         assert deleted.status_code == 200
         assert client.get(f"/api/clips/{first_id}", headers=headers).status_code == 404
+
+
+def test_pwa_routes_served(tmp_path: Path) -> None:
+    app = create_app(
+        {
+            "api_key": "",
+            "data_dir": tmp_path / "data",
+            "max_clip_seconds": 120,
+            "retention_hours": 24,
+            "max_concurrent_jobs": 1,
+            "cors_origins": ["*"],
+        }
+    )
+    with TestClient(app) as client:
+        index = client.get("/")
+        assert index.status_code == 200
+        assert "apple-mobile-web-app-capable" in index.text
+        assert "ClipFlow" in index.text
+
+        manifest = client.get("/manifest.webmanifest")
+        assert manifest.status_code == 200
+        assert "application/manifest+json" in manifest.headers["content-type"]
+        assert manifest.json()["short_name"] == "ClipFlow"
+
+        sw = client.get("/sw.js")
+        assert sw.status_code == 200
+        assert "clipflow-shell-v1" in sw.text
+
+        assert client.get("/styles.css").status_code == 200
+        assert client.get("/app.js").status_code == 200
+        assert client.get("/icons/apple-touch-icon.png").status_code == 200
+        assert client.get("/icons/icon-192.png").status_code == 200
+        assert client.get("/icons/icon-512.png").status_code == 200

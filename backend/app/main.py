@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import hmac
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from .models import (
     BatchClipRequest,
@@ -197,6 +199,42 @@ def create_app(config: Optional[dict] = None) -> FastAPI:
         if not store.delete(job_id):
             raise HTTPException(status_code=404, detail="Clip no encontrado.")
         return {"deleted": True, "id": job_id}
+
+    web_dir = Path(__file__).parent / "web"
+    if web_dir.exists():
+        @app.get("/", include_in_schema=False)
+        def pwa_index() -> FileResponse:
+            return FileResponse(web_dir / "index.html", media_type="text/html")
+
+        @app.get("/manifest.webmanifest", include_in_schema=False)
+        def pwa_manifest() -> FileResponse:
+            return FileResponse(
+                web_dir / "manifest.webmanifest",
+                media_type="application/manifest+json",
+            )
+
+        @app.get("/sw.js", include_in_schema=False)
+        def pwa_sw() -> FileResponse:
+            return FileResponse(
+                web_dir / "sw.js",
+                media_type="application/javascript",
+                headers={
+                    "Cache-Control": "no-cache",
+                    "Service-Worker-Allowed": "/",
+                },
+            )
+
+        @app.get("/styles.css", include_in_schema=False)
+        def pwa_css() -> FileResponse:
+            return FileResponse(web_dir / "styles.css", media_type="text/css")
+
+        @app.get("/app.js", include_in_schema=False)
+        def pwa_js() -> FileResponse:
+            return FileResponse(web_dir / "app.js", media_type="application/javascript")
+
+        icons_dir = web_dir / "icons"
+        if icons_dir.exists():
+            app.mount("/icons", StaticFiles(directory=icons_dir), name="pwa-icons")
 
     return app
 
