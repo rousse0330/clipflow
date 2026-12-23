@@ -1,0 +1,19 @@
+services:
+  clipflow-api:
+    build: .
+    container_name: clipflow-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - CLIPFLOW_API_KEY=${CLIPFLOW_API_KEY:-}
+      - CLIPFLOW_DATA_DIR=/app/data
+      - CLIPFLOW_MAX_CLIP_SECONDS=${CLIPFLOW_MAX_CLIP_SECONDS:-600}
+      - CLIPFLOW_RETENTION_HOURS=${CLIPFLOW_RETENTION_HOURS:-24}
+      - CLIPFLOW_MAX_CONCURRENT_JOBS=${CLIPFLOW_MAX_CONCURRENT_JOBS:-2}
+      - CLIPFLOW_CORS_ORIGINS=${CLIPFLOW_CORS_ORIGINS:-*}
+    volumes:
+      - clipflow_data:/app/data
+
+volumes:
+  clipflow_data:
